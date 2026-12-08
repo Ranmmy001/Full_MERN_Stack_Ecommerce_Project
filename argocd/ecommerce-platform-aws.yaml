@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-platform-aws
+  namespace: argocd
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Ranmmy001/Full_MERN_Stack_Ecommerce_Project.git
+    targetRevision: main
+    path: helm/ecommerce-platform
+
+    helm:
+      valueFiles:
+        - values-aws.yaml
+
+  destination:
+    server: https://kubernetes.default.svc        ## The destination is the cluster where ArgoCD itself is installed. This manifest is intended for ArgoCD installed in EKS.
+    namespace: default
+
+  syncPolicy:
+    automated:
+      prune: true          ### Enables automatic deletion of resources that are no longer defined in the Git repository.
+      selfHeal: true      ### Enables automatic synchronization and self-healing.
+
+    syncOptions:            ### purposefully set to ensure that the namespace is created if it doesn't exist, and to allow ArgoCD to manage resources in the specified namespace.
+      - CreateNamespace=true
